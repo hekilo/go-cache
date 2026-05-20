@@ -1,0 +1,12 @@
+go-cache
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+.idea/
+.vscode/
+
+*.log
+.go-cache/
