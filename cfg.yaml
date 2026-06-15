@@ -1,0 +1,6 @@
+server:
+  port: ":8080" 
+  timeout: "5s" 
+cache:
+  default_cache_size: 1000
+  default_ttl: "60s" 

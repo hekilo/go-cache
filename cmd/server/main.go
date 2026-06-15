@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
 	api "github.com/vlad/go-cache/internal/api/handler"
 	"github.com/vlad/go-cache/internal/api/middleware"
@@ -20,25 +19,26 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	config := config.Config{
-		Port:          ":8080",
-		CacheCapacity: 100,
-		ClearInterval: 1 * time.Second,
+	cfg, err := config.LoadConfig()
+
+	if err != nil {
+		slog.Error(err.Error())
+		return
 	}
 
-	cache := lru.NewCache(config.CacheCapacity)
-	cache.StartClearTimer(ctx, config.ClearInterval)
+	cache := lru.NewCache(cfg.Cache.CacheCapacity)
+	cache.StartClearTimer(ctx, cfg.Cache.ClearInterval)
 
 	handler := api.NewHandler(cache)
 	h := handler.InitRoutes()
 
 	srv := &http.Server{
-		Addr:    config.Port,
+		Addr:    cfg.Server.Port,
 		Handler: middleware.Logging(h),
 	}
 
 	go func() {
-		slog.Info("Сервер успешно запущен", "port", config.Port)
+		slog.Info("Сервер успешно запущен", "port", cfg.Server.Port)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("Ошибка запуска сервера", "err", err)
 			os.Exit(1)
@@ -53,7 +53,7 @@ func main() {
 
 	cancel()
 
-	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), cfg.Server.Timeout)
 	defer shutdownCancel()
 
 	slog.Info("Завершение работы HTTP-сервера...")
