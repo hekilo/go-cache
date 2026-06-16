@@ -4,3 +4,4 @@ server:
 cache:
   default_cache_size: 1000
   default_ttl: "60s" 
+  shard_count: 16
