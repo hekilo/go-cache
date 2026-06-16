@@ -17,6 +17,7 @@ type Config struct {
 	Cache struct {
 		CacheCapacity int           `yaml:"default_cache_size"`
 		ClearInterval time.Duration `yaml:"default_ttl"`
+		ShardCount    int           `yaml:"shard_count"`
 	} `yaml:"cache"`
 }
 
@@ -53,6 +54,12 @@ func LoadConfig() (*Config, error) {
 	if envInterval, exists := os.LookupEnv("APP_CLEAR_INTERVAL_MS"); exists {
 		if val, err := strconv.Atoi(envInterval); err == nil {
 			cfg.Cache.ClearInterval = time.Duration(val) * time.Millisecond
+		}
+	}
+
+	if envShards, exists := os.LookupEnv("APP_SHARD_COUNT"); exists {
+		if val, err := strconv.Atoi(envShards); err == nil {
+			cfg.Cache.ShardCount = val
 		}
 	}
 

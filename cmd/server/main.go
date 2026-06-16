@@ -26,7 +26,7 @@ func main() {
 		return
 	}
 
-	cache := lru.NewCache(cfg.Cache.CacheCapacity)
+	cache := lru.NewShardedCache(cfg.Cache.ShardCount, cfg.Cache.CacheCapacity)
 	cache.StartClearTimer(ctx, cfg.Cache.ClearInterval)
 
 	handler := api.NewHandler(cache)
