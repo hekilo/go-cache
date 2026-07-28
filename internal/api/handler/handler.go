@@ -32,20 +32,11 @@ func NewHandler(c CacheService) *Handler {
 func (h *Handler) InitRoutes() http.Handler {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/api/cache", h.Post)
-	mux.HandleFunc("/api/cache/", h.Multiplexor)
-	return mux
-}
+	mux.HandleFunc("POST /api/cache", h.Post)
+	mux.HandleFunc("GET /api/cache", h.Get)
+	mux.HandleFunc("DELETE /api/cache", h.Delete)
 
-func (h *Handler) Multiplexor(w http.ResponseWriter, r *http.Request) {
-	switch r.Method {
-	case "GET":
-		h.Get(w, r)
-	case "DELETE":
-		h.Delete(w, r)
-	default:
-		writeJson(w, http.StatusMethodNotAllowed, "")
-	}
+	return mux
 }
 
 func writeJson(w http.ResponseWriter, code int, info any) {
@@ -58,7 +49,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	key := r.URL.Query().Get("key")
 	key = strings.TrimSpace(key)
 	if key == "" {
-		writeJson(w, http.StatusMethodNotAllowed, "Invalid input")
+		writeJson(w, http.StatusBadRequest, "Invalid input")
 		return
 	}
 
@@ -72,11 +63,6 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Post(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" {
-		writeJson(w, http.StatusBadGateway, "")
-		return
-	}
-
 	req := SetRequest{}
 	err := json.NewDecoder(r.Body).Decode(&req)
 
@@ -86,7 +72,7 @@ func (h *Handler) Post(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.cache.Set(req.Key, req.Value, time.Duration(req.Expiration)*time.Millisecond)
-	writeJson(w, http.StatusAccepted, "Created")
+	writeJson(w, http.StatusCreated, "Created")
 }
 
 func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
@@ -99,5 +85,5 @@ func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.cache.Delete(key)
-	writeJson(w, http.StatusAccepted, "Deleted")
+	writeJson(w, http.StatusOK, "Deleted")
 }
