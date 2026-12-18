@@ -12,12 +12,26 @@ type ShardedCache struct {
 }
 
 func NewShardedCache(shardCount, totalCapacity int) *ShardedCache {
+	if shardCount <= 0 {
+		shardCount = 1
+	}
+
+	if totalCapacity < 0 {
+		totalCapacity = 0
+	}
+
 	cap := totalCapacity / shardCount
+	rem := totalCapacity % shardCount
 
 	shards := make([]*Cache, shardCount)
 
 	for ind := range shards {
-		shards[ind] = NewCache(cap)
+		if rem > 0 {
+			shards[ind] = NewCache(cap+1)
+			rem--
+		} else {
+			shards[ind] = NewCache(cap)
+		}
 	}
 
 	shardedCache := ShardedCache{
@@ -29,6 +43,10 @@ func NewShardedCache(shardCount, totalCapacity int) *ShardedCache {
 }
 
 func (shardedCache *ShardedCache) getShard(key string) *Cache {
+	if shardedCache.shardCount == 1 {
+		return shardedCache.shards[0]
+	}
+	
 	h := fnv.New32a()
 
 	h.Write([]byte(key))

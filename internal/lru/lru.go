@@ -22,6 +22,10 @@ func NewCache(capacity int) *Cache {
 }
 
 func (c *Cache) Set(key string, value any, ttl time.Duration) {
+	if c.capacity <= 0 {
+		return
+	}
+
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
@@ -96,6 +100,10 @@ func (c *Cache) clearExpired() {
 }
 
 func (c *Cache) StartClearTimer(ctx context.Context, interval time.Duration) {
+	if interval <= 0 {
+		return
+	}
+	
 	go func() {
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
